@@ -1,0 +1,21 @@
+#!/bin/sh
+# Instalador de doomauth. No contiene ninguna key.
+set -e
+[ "$(id -u)" = 0 ] || { echo "[x] Ejecutalo como root."; exit 1; }
+case "$(uname -m)" in
+    x86_64|amd64) A=AMD64 ;;
+    aarch64|arm64) A=ARM64 ;;
+    *) echo "[x] Arquitectura no compatible: $(uname -m)"; exit 1 ;;
+esac
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+sed -n "/^#BEGIN_$A\$/,/^#END_$A\$/p" "$0" | grep -v '^#' | base64 -d | gzip -dc > "$T/doomauth"
+chmod 700 "$T/doomauth"
+"$T/doomauth" "${1:-instalar}"
+exit 0
+#BEGIN_AMD64
+@AMD64@
+#END_AMD64
+#BEGIN_ARM64
+@ARM64@
+#END_ARM64
